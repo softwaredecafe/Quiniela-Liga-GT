@@ -1,1 +1,101 @@
 @import "tailwindcss";
+
+.btn-quiniela {
+  --height: 44px;
+  --border_radius: 9999px;
+  --bg_color: #00acee;
+  --accent_color: #10b981;
+  --color: #ffffff;
+  position: relative;
+  width: 100%;
+  height: var(--height);
+  padding: 0;
+  border-radius: var(--border_radius);
+  background: var(--bg_color);
+  color: var(--color);
+  border: 2px solid #00acee;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 800;
+  transition: transform 0.15s ease, border-color 0.4s ease;
+}
+
+.btn-quiniela:not(:disabled):hover,
+.btn-quiniela.is-active {
+  border-color: #10b981;
+}
+
+.btn-quiniela .btn-icon {
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: left 0.45s ease;
+  z-index: 2;
+}
+
+.btn-quiniela .btn-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* Círculo negro y silueta blanca */
+.btn-quiniela .icon-circle {
+  fill: #020617;
+}
+
+.btn-quiniela .icon-bird {
+  fill: #ffffff;
+}
+
+.btn-quiniela .btn-front-text {
+  padding-left: 26px;
+}
+
+.btn-quiniela .btn-back-text {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  font-weight: 800;
+  font-size: 14px;
+  color: #020617;
+  background: var(--accent_color);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-right: 26px;
+  transition: left 0.4s ease;
+  z-index: 1;
+}
+
+.btn-quiniela:not(:disabled):hover .btn-icon,
+.btn-quiniela.is-active .btn-icon {
+  left: calc(100% - 37px);
+}
+
+.btn-quiniela:not(:disabled):hover .btn-back-text,
+.btn-quiniela.is-active .btn-back-text {
+  left: 0;
+}
+
+.btn-quiniela:not(:disabled):active {
+  transform: scale(0.99);
+}
+
+.btn-quiniela:disabled:not(.is-active) {
+  pointer-events: none;
+  opacity: 0.45;
+  cursor: not-allowed;
+}
