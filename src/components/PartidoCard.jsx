@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { obtenerEscudo } from '../utils/equipos';
-import { estaBloqueado, puedeElegirClasificado } from '../utils/puntaje';
+import { estaBloqueado, yaInicioPartido, puedeElegirClasificado } from '../utils/puntaje';
 import { Lock, CheckCircle2, Clock } from 'lucide-react';
 
 export default function PartidoCard({
@@ -51,7 +51,13 @@ export default function PartidoCard({
   }, [miPronostico, pronosticoIda]);
 
   const bloqueado = estaBloqueado(partido.fecha_hora) || partido.estado === 'finalizado';
+  const mostrarPronosticosPublicos =
+    yaInicioPartido(partido.fecha_hora) || partido.estado === 'finalizado';
   const habilitaClasificado = puedeElegirClasificado(partido, llave, partidoVuelta);
+
+  const mostrarCajaClasificado =
+    habilitaClasificado ||
+    (partido.tipo === 'Vuelta' && Boolean(pronosticoIda?.clasificado_pred));
 
   const formatearFecha = (iso) => {
     if (!iso) return 'Fecha y hora por confirmar';
@@ -196,7 +202,7 @@ export default function PartidoCard({
         </div>
       </div>
 
-      {(habilitaClasificado || pronosticoIda?.clasificado_pred) && (
+      {mostrarCajaClasificado && (
         <div className="mt-4 bg-slate-800/50 rounded-xl p-3 border border-slate-800">
           <label className="block text-xs text-slate-400 mb-1.5">
             {llave?.ronda === 'Final' ? '¿Quién queda Campeón? (+2 pts)' : '¿Quién clasifica en esta llave? (+2 pts)'}
@@ -234,7 +240,9 @@ export default function PartidoCard({
         ) : (
           <div className="flex items-center justify-center gap-1.5 text-xs text-amber-400 bg-amber-500/10 py-2 rounded-lg">
             <Lock className="w-3.5 h-3.5" />
-            Pronósticos cerrados (15 min antes del inicio)
+            {mostrarPronosticosPublicos
+              ? 'Pronósticos cerrados'
+              : 'Cerrado · Se revelan al iniciar el partido'}
           </div>
         )}
         {mensaje && (
@@ -244,7 +252,7 @@ export default function PartidoCard({
         )}
       </div>
 
-      {bloqueado && (
+      {mostrarPronosticosPublicos && (
         <div className="mt-4 pt-3 border-t border-slate-800 space-y-1.5">
           <p className="text-xs font-semibold text-slate-400">Pronósticos de la jornada:</p>
           {perfiles.map((jug) => {
@@ -259,7 +267,11 @@ export default function PartidoCard({
             return (
               <div key={jug.id} className="flex justify-between items-center text-xs bg-slate-800/40 px-3 py-1.5 rounded-lg">
                 <span className="text-slate-300 font-medium">
-                  {jug.nombre} {predIda?.clasificado_pred ? `(Pasa: ${predIda.clasificado_pred})` : ''}
+                  {jug.nombre}{' '}
+                  {predIda?.clasificado_pred &&
+                  !(llave?.clasificado_hasta_vuelta && partido.tipo === 'Ida')
+                    ? `(Pasa: ${predIda.clasificado_pred})`
+                    : ''}
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-white">

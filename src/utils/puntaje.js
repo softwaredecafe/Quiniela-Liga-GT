@@ -1,13 +1,20 @@
 export function estaBloqueado(fechaHoraStr) {
-  if (!fechaHoraStr) return false; 
+  if (!fechaHoraStr) return false;
   const fechaPartido = new Date(fechaHoraStr).getTime();
-  const limite = fechaPartido - 15 * 60 * 1000; 
+  const limite = fechaPartido - 15 * 60 * 1000;
   return Date.now() >= limite;
+}
+
+export function yaInicioPartido(fechaHoraStr) {
+  if (!fechaHoraStr) return false;
+  const fechaPartido = new Date(fechaHoraStr).getTime();
+  return Date.now() >= fechaPartido;
 }
 
 export function puedeElegirClasificado(partido, llave, partidoVuelta) {
   if (!llave) return false;
   if (llave.clasificado_hasta_vuelta) {
+    if (partido.tipo !== 'Vuelta') return false;
     return partidoVuelta ? !estaBloqueado(partidoVuelta.fecha_hora) : true;
   }
   return partido.tipo === 'Ida' && !estaBloqueado(partido.fecha_hora);
